@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Biryani Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--g1:#ff7a18;--g2:#c2185b;--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb;--ok:#059669;--warn:#d97706;--bad:#dc2626;--bg:#f6f5f2}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans Malayalam',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit}
+.hidden{display:none!important}
+.grad{background:linear-gradient(135deg,var(--g1),#ff3d54 55%,var(--g2))}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.lbox{background:#fff;border-radius:22px;padding:28px 22px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(0,0,0,.25);text-align:center}
+.lbox .emoji{font-size:54px}
+.lbox h1{font-size:21px;margin:6px 0 4px}
+.lbox p{color:var(--mute);margin:0 0 18px;font-size:14px}
+.pin{width:100%;font-size:26px;letter-spacing:10px;text-align:center;padding:12px;border:2px solid var(--line);border-radius:14px;outline:none}
+.pin:focus{border-color:var(--g1)}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer}
+.btn.primary{color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));width:100%;margin-top:14px;font-size:16px}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
+.btn.green{background:var(--ok);color:#fff}
+.btn.red{background:#fee2e2;color:var(--bad)}
+/* header */
+header{color:#fff;padding:16px 16px 54px;position:relative}
+header .row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+header h2{margin:0;font-size:18px;line-height:1.3}
+header small{opacity:.9}
+.logout{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:10px;padding:6px 10px;font-size:13px}
+main{max-width:900px;margin:-40px auto 0;padding:0 12px 100px;position:relative}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:700px){.cards{grid-template-columns:repeat(4,1fr)}}
+.card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.card .k{font-size:12px;color:var(--mute)}
+.card .v{font-size:22px;font-weight:800;margin-top:2px}
+.v.ok{color:var(--ok)}.v.bad{color:var(--bad)}
+.panel{background:#fff;border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.panel h3{margin:0 0 10px;font-size:16px}
+.tabs{display:flex;gap:8px;margin-top:12px}
+.tab{flex:1;border:0;background:#fff;border-radius:12px;padding:10px;font-weight:700;color:var(--mute);box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.tab.on{color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2))}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tools input,.tools select{flex:1;min-width:130px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.chips{display:flex;gap:6px;margin-top:10px;overflow-x:auto}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.order{background:#fff;border-radius:14px;padding:12px 14px;margin-top:10px;box-shadow:0 1px 6px rgba(0,0,0,.05);border-left:5px solid var(--line)}
+.order.Paid{border-left-color:var(--ok)}.order.Partial{border-left-color:var(--warn)}.order.Pending{border-left-color:var(--bad)}
+.order .top{display:flex;justify-content:space-between;gap:8px}
+.order b{font-size:16px}
+.meta{color:var(--mute);font-size:13px;margin-top:2px}
+.meta a{color:var(--mute)}
+.badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;height:fit-content;white-space:nowrap}
+.badge.Paid{background:#d1fae5;color:var(--ok)}.badge.Partial{background:#fef3c7;color:var(--warn)}.badge.Pending{background:#fee2e2;color:var(--bad)}
+.amt{display:flex;gap:14px;margin-top:8px;font-size:14px;flex-wrap:wrap}
+.acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.fab{position:fixed;right:16px;bottom:18px;border:0;color:#fff;border-radius:999px;padding:15px 20px;font-weight:800;font-size:16px;box-shadow:0 10px 25px rgba(194,24,91,.45);z-index:5}
+/* bars */
+.bar{margin:10px 0}
+.bar .lbl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.track{height:12px;background:#f1f1f1;border-radius:99px;overflow:hidden;position:relative}
+.fill{position:absolute;left:0;top:0;bottom:0;background:#fecaca;border-radius:99px}
+.fill2{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--g1),var(--g2));border-radius:99px}
+.prog{height:16px;background:#f1f1f1;border-radius:99px;overflow:hidden;margin-top:8px}
+.prog div{height:100%;background:linear-gradient(90deg,#10b981,#059669)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{white-space:nowrap;padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600}
+.tw{overflow-x:auto}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:520px;max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px 24px}
+@media(min-width:600px){.ov{align-items:center}.sheet{border-radius:22px}}
+.sheet h3{margin:0 0 12px}
+.f{margin-bottom:12px}
+.f label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;outline:none}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--g1)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:22px;font-weight:700}
+.step input{text-align:center;font-size:20px;font-weight:800}
+.totbox{background:#fff7ed;border:1px dashed var(--g1);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;font-weight:700;margin-bottom:12px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;font-weight:600}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;padding:11px 16px;border-radius:12px;z-index:30;max-width:90%;font-size:14px;text-align:center}
+.toast.err{background:var(--bad)}
+.loading{position:fixed;inset:0;background:rgba(255,255,255,.6);z-index:40;display:flex;align-items:center;justify-content:center}
+.spin{width:42px;height:42px;border:4px solid #fde2cf;border-top-color:var(--g1);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.muted{color:var(--mute);font-size:12px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="login" class="grad">
+  <div class="lbox">
+    <div class="emoji">🍛</div>
+    <h1 id="lTitle">ബിരിയാണി ചലഞ്ച്</h1>
+    <p>നിങ്ങളുടെ PIN നൽകി ലോഗിൻ ചെയ്യുക</p>
+    <input id="pin" class="pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••••" autocomplete="off">
+    <label class="muted" style="display:flex;gap:6px;justify-content:center;margin-top:10px;align-items:center"><input type="checkbox" id="remember" checked> ഈ ഫോണിൽ ഓർത്തുവെക്കുക</label>
+    <button class="btn primary" id="loginBtn">ലോഗിൻ</button>
+  </div>
+</section>
+
+<!-- APP -->
+<section id="app" class="hidden">
+  <header class="grad">
+    <div class="row">
+      <div><h2 id="hTitle"></h2><small id="hUser"></small></div>
+      <div style="display:flex;gap:6px"><button class="logout" id="refreshBtn">⟳</button><button class="logout" id="logoutBtn">പുറത്ത്</button></div>
+    </div>
+  </header>
+  <main>
+    <div class="cards" id="cards"></div>
+    <div class="tabs hidden" id="adminTabs">
+      <button class="tab on" data-t="dash">📊 ഡാഷ്ബോർഡ്</button>
+      <button class="tab" data-t="orders">📋 ഓർഡറുകൾ</button>
+    </div>
+
+    <div id="dashView" class="hidden"></div>
+
+    <div id="ordersView">
+      <div class="tools">
+        <input id="q" placeholder="🔍 പേര് / ഫോൺ / സ്ഥലം">
+        <select id="fAgent" class="hidden"></select>
+        <select id="fArea"></select>
+      </div>
+      <div class="chips" id="chips">
+        <button class="chip on" data-f="all">എല്ലാം</button>
+        <button class="chip" data-f="due">പണം കിട്ടാനുള്ളത്</button>
+        <button class="chip" data-f="Paid">പണം കിട്ടിയത്</button>
+        <button class="chip" data-f="undelivered">ഡെലിവറി ബാക്കി</button>
+      </div>
+      <div class="muted" id="count" style="margin-top:8px"></div>
+      <div id="list"></div>
+    </div>
+  </main>
+  <button class="fab grad" id="addBtn">＋ പുതിയ ഓർഡർ</button>
+</section>
+
+<!-- ORDER FORM -->
+<div class="ov hidden" id="formOv">
+  <div class="sheet">
+    <h3 id="fTitle">പുതിയ ഓർഡർ</h3>
+    <input type="hidden" id="oId">
+    <div class="f"><label>പേര് *</label><input id="oName" maxlength="80"></div>
+    <div class="f"><label>ഫോൺ നമ്പർ *</label><input id="oPhone" type="tel" inputmode="numeric" maxlength="14" placeholder="10 അക്കം"></div>
+    <div class="two">
+      <div class="f"><label>ഏരിയ *</label><select id="oArea"></select></div>
+      <div class="f"><label>സ്ഥലം / വീട്ടുപേര്</label><input id="oPlace" maxlength="80"></div>
+    </div>
+    <div class="f"><label>ബിരിയാണി എണ്ണം *</label>
+      <div class="step"><button type="button" id="minus">−</button><input id="oQty" type="number" inputmode="numeric" min="1" value="1"><button type="button" id="plus">＋</button></div>
+    </div>
+    <div class="totbox"><span>ആകെ തുക</span><span id="oTotal">₹0</span></div>
+    <div class="f"><label>കിട്ടിയ തുക (₹)</label>
+      <input id="oPaid" type="number" inputmode="numeric" min="0" value="0">
+      <div class="seg" style="margin-top:6px"><button type="button" id="payFull">മുഴുവൻ കിട്ടി</button><button type="button" id="payZero">ഒന്നും കിട്ടിയില്ല</button></div>
+    </div>
+    <div class="f"><label>പേയ്മെന്റ് രീതി</label>
+      <div class="seg" id="oMode"><button type="button" data-v="Cash">Cash</button><button type="button" data-v="UPI">UPI / GPay</button><button type="button" data-v="Other">മറ്റുള്ളവ</button></div>
+    </div>
+    <div class="f"><label>കളക്ട് ചെയ്ത ഏജന്റ് *</label><select id="oColl"></select>
+      <div id="oCollOther" class="two hidden" style="margin-top:8px">
+        <input id="oCollName" maxlength="60" placeholder="കളക്ട് ചെയ്ത ആളുടെ പേര്">
+        <input id="oCollPhone" type="tel" inputmode="numeric" maxlength="14" placeholder="ഫോൺ നമ്പർ">
+      </div>
+      <div class="muted" id="oCollInfo" style="margin-top:4px"></div>
+    </div>
+    <div class="f"><label>ഡെലിവറി</label>
+      <div class="seg" id="oDel"><button type="button" data-v="Pending" class="on">ബാക്കി</button><button type="button" data-v="Delivered">കൊടുത്തു</button></div>
+    </div>
+    <div class="f"><label>കുറിപ്പ്</label><textarea id="oNotes" rows="2" maxlength="200"></textarea></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn ghost" id="cancelBtn" style="flex:1">റദ്ദാക്കുക</button>
+      <button class="btn primary" id="saveBtn" style="flex:2;margin-top:0">സേവ് ചെയ്യുക</button>
+    </div>
+    <button class="btn red sm hidden" id="delBtn" style="margin-top:14px;width:100%">ഈ ഓർഡർ ഡിലീറ്റ് ചെയ്യുക</button>
+  </div>
+</div>
+
+<div class="loading hidden" id="loading"><div class="spin"></div></div>
+
+<script>
+/* ⚠ Apps Script Deploy ചെയ്യുമ്പോൾ കിട്ടുന്ന /exec ലിങ്ക് താഴെ പേസ്റ്റ് ചെയ്യുക */
+var API_URL = 'PASTE_YOUR_EXEC_URL_HERE';
+
+var S = { pin:'', user:null, cfg:null, orders:[], filter:'all', tab:'dash', mode:'', del:'Pending' };
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function rs(n){ return '₹' + (Number(n)||0).toLocaleString('en-IN'); }
+function store(k,v){ try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} }
+function load(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function toast(msg, err){ var t=document.createElement('div'); t.className='toast'+(err?' err':''); t.textContent=msg; document.body.appendChild(t); setTimeout(function(){t.remove();}, err?4500:2600); }
+function busy(on){ $('loading').classList.toggle('hidden', !on); }
+function api(fn){
+  var args = Array.prototype.slice.call(arguments,1);
+  // Apps Script-നുള്ളിൽ തുറന്നാൽ
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    return new Promise(function(res,rej){
+      var r = google.script.run.withSuccessHandler(res).withFailureHandler(function(e){ rej(e && e.message ? e : new Error(String(e))); });
+      r[fn].apply(r, args);
+    });
+  }
+  // Netlify / GitHub Pages പോലുള്ള സൈറ്റിൽ ഹോസ്റ്റ് ചെയ്താൽ
+  if (!API_URL || API_URL.indexOf('/exec') < 0) return Promise.reject(new Error('API_URL സെറ്റ് ചെയ്തിട്ടില്ല'));
+  return fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({fn:fn, args:args}) })
+    .then(function(r){ if(!r.ok) throw new Error('സെർവർ എറർ ('+r.status+')'); return r.json(); })
+    .then(function(j){ if(!j.ok) throw new Error(j.error||'എറർ'); return j.data; })
+    .catch(function(e){ throw (e instanceof TypeError ? new Error('ഇന്റർനെറ്റ് കണക്ഷൻ ചെക്ക് ചെയ്യുക') : e); });
+}
+
+/* ---------- login ---------- */
+function doLogin(pin, silent){
+  busy(true);
+  api('login', pin).then(function(r){
+    S.pin = pin; S.user = r.user; S.cfg = r.config;
+    if ($('remember').checked) store('bc_pin', pin);
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+    setupUI(); return refresh();
+  }).catch(function(e){ busy(false); store('bc_pin', null); if(!silent) toast(e.message.replace(/^Error:\s*/,''), true); });
+}
+$('loginBtn').onclick = function(){ var p=$('pin').value.trim(); if(p) doLogin(p); };
+$('pin').addEventListener('keydown', function(e){ if(e.key==='Enter') $('loginBtn').click(); });
+$('logoutBtn').onclick = function(){ store('bc_pin', null); location.reload(); };
+$('refreshBtn').onclick = function(){ refresh(); };
+
+function setupUI(){
+  var c = S.cfg, u = S.user, admin = u.role==='admin';
+  $('hTitle').textContent = c.eventName;
+  $('hUser').textContent = admin ? '👑 Admin പാനൽ · ₹'+c.price+' / ബിരിയാണി' : '👤 ഏജന്റ്: '+u.name+' · ₹'+c.price+' / ബിരിയാണി';
+  $('adminTabs').classList.toggle('hidden', !admin);
+  $('fAgent').classList.toggle('hidden', !admin);
+  var ao = '<option value="">എല്ലാ ഏരിയയും</option>' + c.areas.map(function(a){return '<option>'+esc(a)+'</option>';}).join('');
+  $('fArea').innerHTML = ao;
+  $('oArea').innerHTML = '<option value="">തിരഞ്ഞെടുക്കുക</option>' + c.areas.map(function(a){return '<option>'+esc(a)+'</option>';}).join('');
+  $('oColl').innerHTML = (admin?'<option value="">തിരഞ്ഞെടുക്കുക</option>':'') +
+    c.agents.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>';}).join('') +
+    '<option value="OTHER">മറ്റൊരാൾ (ലിസ്റ്റിൽ ഇല്ല)</option>';
+  $('fAgent').innerHTML = '<option value="">എല്ലാ ഏജന്റും</option>' + c.agents.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>';}).join('');
+  if (admin) showTab('dash');
+}
+
+function refresh(){
+  busy(true);
+  var p = [api('getOrders', S.pin)];
+  if (S.user.role==='admin') p.push(api('getDashboard', S.pin));
+  return Promise.all(p).then(function(r){
+    S.orders = r[0]; if (r[1]) S.dash = r[1];
+    render(); busy(false);
+  }).catch(function(e){ busy(false); toast(e.message, true); });
+}
+
+/* ---------- render ---------- */
+function sum(list){ var t={orders:0,qty:0,amount:0,collected:0,pending:0}; list.forEach(function(o){t.orders++;t.qty+=o.qty;t.amount+=o.total;t.collected+=o.paid;t.pending+=o.balance;}); return t; }
+function card(k,v,cls){ return '<div class="card"><div class="k">'+k+'</div><div class="v '+(cls||'')+'">'+v+'</div></div>'; }
+
+function render(){
+  var admin = S.user.role==='admin';
+  if (admin) {
+    var T = S.dash.totals;
+    $('cards').innerHTML = card('ആകെ തുക', rs(T.amount)) + card('കിട്ടിയത്', rs(T.collected),'ok') + card('കിട്ടാനുള്ളത്', rs(T.pending),'bad') + card('ബിരിയാണി / ഓർഡർ', T.qty+' / '+T.orders);
+    renderDash();
+  } else {
+    var mine = sum(S.orders.filter(function(o){return o.agentId===S.user.id;}));
+    $('cards').innerHTML = card('എന്റെ ബിരിയാണി', mine.qty) + card('എന്റെ ഓർഡർ', mine.orders) + card('ഞാൻ വാങ്ങിയത്', rs(mine.collected),'ok') + card('എനിക്ക് കിട്ടാനുള്ളത്', rs(mine.pending),'bad');
+  }
+  renderList();
+}
+
+function renderList(){
+  var q = $('q').value.trim().toLowerCase(), ar = $('fArea').value, ag = $('fAgent').value, f = S.filter;
+  var list = S.orders.filter(function(o){
+    if (q && (o.customerName+' '+o.phone+' '+o.place+' '+o.id+' '+o.agentName+' '+o.enteredBy).toLowerCase().indexOf(q)<0) return false;
+    if (ar && o.area!==ar) return false;
+    if (ag && o.agentId!==ag) return false;
+    if (f==='due' && o.balance<=0) return false;
+    if (f==='Paid' && o.status!=='Paid') return false;
+    if (f==='undelivered' && o.delivery==='Delivered') return false;
+    return true;
+  });
+  var t = sum(list);
+  $('count').textContent = list.length+' ഓർഡർ · '+t.qty+' ബിരിയാണി · '+rs(t.amount)+' (ബാക്കി '+rs(t.pending)+')';
+  if (!list.length) { $('list').innerHTML = '<div class="empty">ഓർഡറുകൾ ഒന്നുമില്ല.<br>താഴെ ＋ ബട്ടൺ അമർത്തി ചേർക്കൂ.</div>'; return; }
+  $('list').innerHTML = list.map(function(o){
+    var st = {Paid:'പണം കിട്ടി',Partial:'ഭാഗികം',Pending:'കിട്ടാനുണ്ട്'}[o.status]||o.status;
+    var acts = '';
+    if (o.canEdit) {
+      acts += '<button class="btn ghost sm" data-edit="'+esc(o.id)+'">✏️ എഡിറ്റ്</button>';
+      if (o.balance>0) acts += '<button class="btn green sm" data-pay="'+esc(o.id)+'">✔ പണം കിട്ടി</button>';
+      if (o.delivery!=='Delivered') acts += '<button class="btn ghost sm" data-dlv="'+esc(o.id)+'">🚚 കൊടുത്തു</button>';
+    }
+    acts += '<button class="btn ghost sm" data-wa="'+esc(o.id)+'">💬 WhatsApp</button>';
+    return '<div class="order '+esc(o.status)+'"><div class="top"><div><b>'+esc(o.customerName)+'</b>'+
+      '<div class="meta"><a href="tel:'+esc(o.phone)+'">📞 '+esc(o.phone)+'</a> · 📍 '+esc(o.place?o.place+', ':'')+esc(o.area)+'</div>'+
+      '<div class="meta">'+esc(o.id)+' · 🙋 ഏജന്റ്: <b>'+esc(o.agentName)+'</b>'+(o.agentPhone?' ('+esc(o.agentPhone)+')':'')+(o.enteredById!==o.agentId?' · എൻട്രി: '+esc(o.enteredBy):'')+(o.delivery==='Delivered'?' · ✅ ഡെലിവർ ചെയ്തു':'')+'</div></div>'+
+      '<span class="badge '+esc(o.status)+'">'+st+'</span></div>'+
+      '<div class="amt"><span>🍛 '+o.qty+' × '+rs(o.rate)+' = <b>'+rs(o.total)+'</b></span><span style="color:var(--ok)">കിട്ടി '+rs(o.paid)+'</span>'+(o.balance>0?'<span style="color:var(--bad)">ബാക്കി '+rs(o.balance)+'</span>':'')+'</div>'+
+      (o.notes?'<div class="meta">📝 '+esc(o.notes)+'</div>':'')+
+      '<div class="acts">'+acts+'</div></div>';
+  }).join('');
+}
+
+function bars(rows){
+  var max = Math.max.apply(null, rows.map(function(r){return r.amount;}).concat([1]));
+  return rows.map(function(r){
+    return '<div class="bar"><div class="lbl"><span>'+esc(r.name)+' <span class="muted">('+r.qty+' 🍛)</span></span><span><b>'+rs(r.amount)+'</b></span></div>'+
+      '<div class="track"><div class="fill" style="width:'+(r.amount/max*100)+'%"></div><div class="fill2" style="width:'+(r.collected/max*100)+'%"></div></div>'+
+      '<div class="muted" style="margin-top:2px">കിട്ടിയത് '+rs(r.collected)+' · ബാക്കി '+rs(r.pending)+'</div></div>';
+  }).join('') || '<div class="muted">ഡാറ്റ ഇല്ല</div>';
+}
+function table(rows){
+  return '<div class="tw"><table><tr><th>ഏജന്റ്</th><th>ഓർഡർ</th><th>🍛</th><th>തുക</th><th>കിട്ടി</th><th>ബാക്കി</th></tr>'+
+    rows.map(function(r){ return '<tr><td>'+esc(r.name)+(r.phone?'<div class="muted">'+esc(r.phone)+'</div>':'')+'</td><td>'+r.orders+'</td><td>'+r.qty+'</td><td>'+rs(r.amount)+'</td><td style="color:var(--ok)">'+rs(r.collected)+'</td><td style="color:var(--bad)">'+rs(r.pending)+'</td></tr>'; }).join('')+'</table></div>';
+}
+function renderDash(){
+  var d = S.dash, T = d.totals, pct = T.amount ? Math.round(T.collected/T.amount*100) : 0;
+  var modes = Object.keys(d.byMode).map(function(m){return esc(m)+': <b>'+rs(d.byMode[m])+'</b>';}).join(' · ') || '—';
+  $('dashView').innerHTML =
+    '<div class="panel"><h3>💰 കളക്ഷൻ പുരോഗതി</h3><div style="display:flex;justify-content:space-between"><span>'+rs(T.collected)+' / '+rs(T.amount)+'</span><b>'+pct+'%</b></div><div class="prog"><div style="width:'+pct+'%"></div></div>'+
+    '<div class="muted" style="margin-top:8px">✅ പൂർണം: '+T.paidCount+' · 🟡 ഭാഗികം: '+T.partialCount+' · 🔴 കിട്ടാനുള്ളത്: '+T.pendingCount+' · 🚚 ഡെലിവർ: '+T.delivered+'/'+T.orders+'</div>'+
+    '<div class="muted" style="margin-top:4px">'+modes+'</div></div>'+
+    '<div class="panel"><h3>📍 ഏരിയ തിരിച്ച്</h3>'+bars(d.byArea)+'</div>'+
+    '<div class="panel"><h3>🏆 ഏജന്റ് തിരിച്ച്</h3>'+table(d.byAgent)+'<div class="muted" style="margin-top:6px">0 ഓർഡർ ഉള്ള ഏജന്റുമാരെയും കാണിക്കുന്നു – ആരെ ഓർമിപ്പിക്കണമെന്ന് അറിയാൻ.</div></div>'+
+    '<div class="muted" style="text-align:center;margin-top:10px">അപ്ഡേറ്റ്: '+new Date(d.updated).toLocaleString('en-IN')+'</div>';
+}
+
+function showTab(t){
+  S.tab = t;
+  document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t')===t); });
+  $('dashView').classList.toggle('hidden', t!=='dash');
+  $('ordersView').classList.toggle('hidden', t!=='orders');
+}
+document.querySelectorAll('.tab').forEach(function(b){ b.onclick=function(){ showTab(b.getAttribute('data-t')); }; });
+document.querySelectorAll('.chip').forEach(function(b){ b.onclick=function(){ S.filter=b.getAttribute('data-f'); document.querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on',x===b);}); renderList(); }; });
+['q','fArea','fAgent'].forEach(function(id){ $(id).addEventListener('input', renderList); });
+
+/* ---------- list actions ---------- */
+function byId(id){ return S.orders.find(function(o){return o.id===id;}); }
+$('list').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  var o;
+  if (b.dataset.edit) openForm(byId(b.dataset.edit));
+  else if (b.dataset.pay) { o = byId(b.dataset.pay); if (confirm(o.customerName+' – '+rs(o.balance)+' കിട്ടിയോ?')) quickSave(o, {paid:o.total, mode:o.mode||'Cash'}); }
+  else if (b.dataset.dlv) { o = byId(b.dataset.dlv); quickSave(o, {delivery:'Delivered'}); }
+  else if (b.dataset.wa) sendWA(byId(b.dataset.wa));
+});
+function payload(o){ return {id:o.id, customerName:o.customerName, phone:o.phone, place:o.place, area:o.area, qty:o.qty, paid:o.paid, mode:o.mode, delivery:o.delivery, notes:o.notes, agentId:o.agentId, agentName:o.agentName, agentPhone:o.agentPhone}; }
+function quickSave(o, ch){
+  var p = payload(o); for (var k in ch) p[k]=ch[k];
+  busy(true);
+  api('saveOrder', S.pin, p).then(function(){ toast('അപ്ഡേറ്റ് ചെയ്തു ✔'); return refresh(); }).catch(function(e){ busy(false); toast(e.message,true); });
+}
+function sendWA(o){
+  var msg = '🍛 *'+S.cfg.eventName+'*\n\nപ്രിയ '+o.customerName+',\nനിങ്ങളുടെ ഓർഡർ ('+o.id+') ലഭിച്ചു.\nബിരിയാണി: '+o.qty+' × ₹'+o.rate+' = ₹'+o.total+
+    '\nകിട്ടിയത്: ₹'+o.paid+(o.balance>0?'\nബാക്കി: ₹'+o.balance:'\n✅ പൂർണമായി അടച്ചു')+
+    '\nഏജന്റ്: '+o.agentName+(o.agentPhone?' ('+o.agentPhone+')':'')+
+    (S.cfg.deliveryDate?'\nഡെലിവറി: '+S.cfg.deliveryDate:'')+(o.balance>0&&S.cfg.upi?'\nUPI: '+S.cfg.upi:'')+'\n\nസഹകരണത്തിന് നന്ദി 🙏';
+  window.open('https://wa.me/91'+o.phone+'?text='+encodeURIComponent(msg), '_blank');
+}
+
+/* ---------- form ---------- */
+function setSeg(id, v){ document.querySelectorAll('#'+id+' button').forEach(function(b){ b.classList.toggle('on', b.dataset.v===v); }); }
+function calc(){ var q=Math.max(1,parseInt($('oQty').value,10)||1); $('oTotal').textContent = rs(q*S.cfg.price); return q*S.cfg.price; }
+function openForm(o){
+  o = o || null;
+  $('fTitle').textContent = o ? 'ഓർഡർ എഡിറ്റ് – '+o.id : 'പുതിയ ഓർഡർ';
+  $('oId').value = o?o.id:''; $('oName').value=o?o.customerName:''; $('oPhone').value=o?o.phone:'';
+  $('oArea').value = o?o.area:''; $('oPlace').value=o?o.place:''; $('oQty').value=o?o.qty:1;
+  $('oPaid').value = o?o.paid:0; $('oNotes').value=o?o.notes:'';
+  var cid = o ? o.agentId : (S.user.role==='admin' ? '' : S.user.id);
+  if (cid && cid!=='OTHER' && !S.cfg.agents.some(function(m){return m.id===cid;})) cid='OTHER';
+  $('oColl').value = cid;
+  $('oCollName').value = o?o.agentName:''; $('oCollPhone').value = o?o.agentPhone:'';
+  collUI();
+  S.mode = o?o.mode:''; S.del = o?(o.delivery||'Pending'):'Pending';
+  setSeg('oMode', S.mode); setSeg('oDel', S.del);
+  $('delBtn').classList.toggle('hidden', !o);
+  calc(); $('formOv').classList.remove('hidden'); if(!o) setTimeout(function(){$('oName').focus();},100);
+}
+function collUI(){
+  var v=$('oColl').value, m=S.cfg.agents.find(function(x){return x.id===v;});
+  $('oCollOther').classList.toggle('hidden', v!=='OTHER');
+  $('oCollInfo').textContent = m && m.phone ? '📞 '+m.phone : '';
+}
+$('oColl').addEventListener('change', collUI);
+function closeForm(){ $('formOv').classList.add('hidden'); }
+$('addBtn').onclick = function(){ openForm(null); };
+$('cancelBtn').onclick = closeForm;
+$('formOv').addEventListener('click', function(e){ if(e.target===this) closeForm(); });
+$('minus').onclick = function(){ $('oQty').value = Math.max(1,(parseInt($('oQty').value,10)||1)-1); calc(); };
+$('plus').onclick = function(){ $('oQty').value = (parseInt($('oQty').value,10)||0)+1; calc(); };
+$('oQty').addEventListener('input', calc);
+$('payFull').onclick = function(){ $('oPaid').value = calc(); if(!S.mode){S.mode='Cash'; setSeg('oMode','Cash');} };
+$('payZero').onclick = function(){ $('oPaid').value = 0; };
+document.querySelectorAll('#oMode button').forEach(function(b){ b.onclick=function(){ S.mode=b.dataset.v; setSeg('oMode',S.mode); }; });
+document.querySelectorAll('#oDel button').forEach(function(b){ b.onclick=function(){ S.del=b.dataset.v; setSeg('oDel',S.del); }; });
+
+$('saveBtn').onclick = function(){
+  var p = { id:$('oId').value, customerName:$('oName').value.trim(), phone:$('oPhone').value.replace(/\D/g,'').slice(-10),
+    area:$('oArea').value, place:$('oPlace').value.trim(), qty:parseInt($('oQty').value,10)||0,
+    paid:Number($('oPaid').value)||0, mode:S.mode, delivery:S.del, notes:$('oNotes').value.trim(),
+    agentId:$('oColl').value, agentName:$('oCollName').value.trim(), agentPhone:$('oCollPhone').value.replace(/\D/g,'').slice(-10) };
+  if (!p.customerName) return toast('പേര് നൽകുക', true);
+  if (p.phone.length!==10) return toast('10 അക്ക ഫോൺ നമ്പർ നൽകുക', true);
+  if (!p.area) return toast('ഏരിയ തിരഞ്ഞെടുക്കുക', true);
+  if (p.qty<1) return toast('എണ്ണം ശരിയല്ല', true);
+  if (!p.agentId) return toast('കളക്ട് ചെയ്ത ഏജന്റിനെ തിരഞ്ഞെടുക്കുക', true);
+  if (p.agentId==='OTHER' && !p.agentName) return toast('കളക്ട് ചെയ്ത ആളുടെ പേര് നൽകുക', true);
+  busy(true);
+  api('saveOrder', S.pin, p).then(function(r){
+    closeForm(); toast((p.id?'അപ്ഡേറ്റ് ചെയ്തു ✔ ':'ഓർഡർ ചേർത്തു ✔ ')+r.id);
+    if (r.warning) setTimeout(function(){ toast('⚠ '+r.warning, true); }, 2700);
+    return refresh();
+  }).catch(function(e){ busy(false); toast(e.message,true); });
+};
+$('delBtn').onclick = function(){
+  var id = $('oId').value; if(!id || !confirm(id+' ഡിലീറ്റ് ചെയ്യണോ? തിരിച്ചെടുക്കാൻ പറ്റില്ല.')) return;
+  busy(true);
+  api('deleteOrder', S.pin, id).then(function(){ closeForm(); toast('ഡിലീറ്റ് ചെയ്തു'); return refresh(); }).catch(function(e){ busy(false); toast(e.message,true); });
+};
+
+/* ---------- start ---------- */
+(function(){ var p = load('bc_pin'); if (p) doLogin(p, true); })();
+</script>
+</body>
+</html>
